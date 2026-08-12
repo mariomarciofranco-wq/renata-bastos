@@ -1,0 +1,18 @@
+# robots.txt para Clínica Renata Bastos
+# https://clinicarenatabastos.com.br/
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://clinicarenatabastos.com.br/sitemap.xml
+
+# Recursos estáticos necessários para renderização
+Allow: /style.css
+Allow: /script.js
+Allow: /imagens/
+
+# Segurança - bloquear arquivos sensíveis
+Disallow: /.htaccess
+Disallow: /.env
+Disallow: /admin/

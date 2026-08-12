@@ -1,0 +1,131 @@
+# .htaccess - Clínica Renata Bastos
+# Configurações de performance, cache, compressão e segurança
+# Servidor: Apache
+
+# =============================================================================
+# REDIRECIONAMENTO FORÇADO PARA HTTPS
+# =============================================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Se não for HTTPS, redireciona para HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# =============================================================================
+# ENCODING / CHARSET
+# =============================================================================
+AddDefaultCharset UTF-8
+
+# =============================================================================
+# COMPRESSÃO (GZIP / DEFLATE / BROTLI)
+# =============================================================================
+<IfModule mod_deflate.c>
+    SetOutputFilter DEFLATE
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json application/xml application/rss+xml
+    AddOutputFilterByType DEFLATE application/x-font-ttf application/x-font-opentype
+    AddOutputFilterByType DEFLATE image/svg+xml image/x-icon
+
+    SetEnvIfNoCase Request_URI \.(?:gif|jpg|jpeg|png|webp|avif|mp4|webm|woff|woff2)$ no-gzip dont-vary
+    Header append Vary User-Agent env=!dont-vary
+</IfModule>
+
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css
+    AddOutputFilterByType BROTLI_COMPRESS text/javascript application/javascript application/x-javascript
+    AddOutputFilterByType BROTLI_COMPRESS application/json application/xml application/rss+xml
+    AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
+# =============================================================================
+# CACHE HEADERS (Expires / Cache-Control)
+# =============================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 1 hour"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/avif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+    ExpiresByType video/mp4 "access plus 1 year"
+    ExpiresByType video/webm "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2?|png|jpg|jpeg|gif|webp|avif|svg|ico|mp4|webm)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "public, max-age=3600, must-revalidate"
+    </FilesMatch>
+    <FilesMatch "(sitemap\.xml|robots\.txt)$">
+        Header set Cache-Control "public, max-age=86400, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# =============================================================================
+# SECURITY HEADERS
+# =============================================================================
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=300; includeSubDomains"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Content-Security-Policy \
+        "default-src 'self' https: data: blob:; \
+         script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; \
+         style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+         font-src 'self' https://fonts.gstatic.com data:; \
+         img-src 'self' https: data: blob:; \
+         frame-src 'self' https://www.google.com; \
+         connect-src 'self' https: wss:; \
+         media-src 'self' https: data: blob:; \
+         object-src 'none'; \
+         base-uri 'self'; \
+         form-action 'self' https://wa.me https://formsubmit.co https://www.instagram.com;"
+    Header unset Server
+    Header always unset X-Powered-By
+</IfModule>
+
+# =============================================================================
+# MIME TYPES
+# =============================================================================
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType image/avif .avif
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+    AddType application/font-woff .woff
+    AddType application/font-woff2 .woff2
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+    AddType image/svg+xml .svg
+    AddType image/svg+xml .svgz
+</IfModule>
+
+# =============================================================================
+# BLOQUEAR ACESSO A ARQUIVOS SENSÍVEIS
+# =============================================================================
+<FilesMatch "^\.|composer\.json|composer\.lock|\.git|\.env|\.htaccess|\.htpasswd|README\.md|CHANGELOG\.md">
+    Require all denied
+</FilesMatch>
+
+# =============================================================================
+# DIRECTORY INDEX
+# =============================================================================
+DirectoryIndex index.html
